@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  CheckCircle2, 
-  AlertOctagon, 
+import {
+  CheckCircle2,
+  AlertOctagon,
   ArrowRight,
   ShieldAlert,
   Zap,
@@ -89,9 +89,9 @@ export default function OptimizationView({ onNavigateTab }) {
     <div className="view-page" id="optimization-lab-view">
       <div className="view-header">
         <div>
-          <h1 className="view-title">Optimization Lab & What-If Simulator</h1>
+          <h1 className="view-title">Scenario planner</h1>
           <p className="view-description">
-            Google OR-Tools Mixed-Integer Linear Programming (MILP) solver comparing supply delay alternatives against explicit operational constraints.
+            Compare ways to handle a supply delay — wait, expedite, or transfer stock — on cost and service level. Solved with OR-Tools.
           </p>
         </div>
       </div>
@@ -99,7 +99,7 @@ export default function OptimizationView({ onNavigateTab }) {
       {/* Preset Incident Scenarios Bar */}
       <div className="clean-card incident-presets-bar mb-3">
         <div className="presets-label-row">
-          <span className="mono text-muted text-xs uppercase font-bold">Simulate Real-World Incident Presets:</span>
+          <span className="mono text-muted text-xs uppercase font-bold">Start from an example</span>
         </div>
         <div className="presets-buttons-row">
           {INCIDENT_PRESETS.map((p) => {
@@ -119,7 +119,7 @@ export default function OptimizationView({ onNavigateTab }) {
 
         {activePreset && (
           <div className="preset-callout-box mt-2">
-            <Radio size={14} color="#3B82F6" className="spin-slow" />
+            <Radio size={14} color="#1D4ED8" className="spin-slow" />
             <span><strong>Active Disruption Narrative:</strong> {activePreset.desc}</span>
           </div>
         )}
@@ -129,14 +129,14 @@ export default function OptimizationView({ onNavigateTab }) {
       <form onSubmit={handleSimulate} className="clean-card simulator-controls-card">
         <div className="controls-row">
           <div className="control-group">
-            <label>Disrupted Product SKU:</label>
-            <select 
+            <label>Product</label>
+            <select
               id="opt-sku-select"
-              value={sku} 
+              value={sku}
               onChange={(e) => {
                 setSku(e.target.value);
                 setActivePreset(null);
-              }} 
+              }}
               className="select-field"
             >
               {products.map(p => (
@@ -146,14 +146,14 @@ export default function OptimizationView({ onNavigateTab }) {
           </div>
 
           <div className="control-group">
-            <label>Destination Hub:</label>
-            <select 
+            <label>Destination hub</label>
+            <select
               id="opt-wh-select"
-              value={destinationWh} 
+              value={destinationWh}
               onChange={(e) => {
                 setDestinationWh(e.target.value);
                 setActivePreset(null);
-              }} 
+              }}
               className="select-field"
             >
               {warehouses.map(w => (
@@ -164,14 +164,14 @@ export default function OptimizationView({ onNavigateTab }) {
 
           <div className="control-group slider-group">
             <div className="slider-header">
-              <label>Supplier Delay (Days):</label>
+              <label>Supplier delay</label>
               <span className="mono font-bold text-amber">+{delayDays} Days</span>
             </div>
-            <input 
+            <input
               id="opt-delay-slider"
-              type="range" 
-              min="1" 
-              max="14" 
+              type="range"
+              min="1"
+              max="14"
               value={delayDays}
               onChange={(e) => {
                 setDelayDays(Number(e.target.value));
@@ -183,14 +183,14 @@ export default function OptimizationView({ onNavigateTab }) {
 
           <div className="control-group slider-group">
             <div className="slider-header">
-              <label>Emergency Budget Cap:</label>
-              <span className="mono font-bold text-primary">INR {budget.toLocaleString()}</span>
+              <label>Budget cap</label>
+              <span className="mono font-bold text-primary">₹{budget.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</span>
             </div>
-            <input 
+            <input
               id="opt-budget-slider"
-              type="range" 
-              min="10000" 
-              max="200000" 
+              type="range"
+              min="10000"
+              max="200000"
               step="5000"
               value={budget}
               onChange={(e) => {
@@ -201,14 +201,14 @@ export default function OptimizationView({ onNavigateTab }) {
             />
           </div>
 
-          <button 
+          <button
             id="run-optimization-btn"
-            type="submit" 
+            type="submit"
             className="btn btn-primary btn-run-sim"
             disabled={loading}
           >
             <Zap size={15} />
-            <span>{loading ? 'Solving...' : 'Run OR-Tools Solver'}</span>
+            <span>{loading ? 'Solving…' : 'Compare options'}</span>
           </button>
         </div>
       </form>
@@ -223,13 +223,13 @@ export default function OptimizationView({ onNavigateTab }) {
                 <AlertOctagon size={22} color="#E11D48" />
               </div>
               <div>
-                <h3 className="banner-heading">Simulated Disruption Assessment</h3>
+                <h3 className="banner-heading">If nothing changes</h3>
                 <p className="banner-text">{simData.problem_description}</p>
               </div>
             </div>
             <div className="banner-right mono">
-              <span className="loss-label">Baseline Shortage Exposure:</span>
-              <span className="loss-val text-rose font-bold">INR {simData.baseline_stockout_cost.toLocaleString()}</span>
+              <span className="loss-label">Revenue at risk</span>
+              <span className="loss-val text-rose font-bold">₹{simData.baseline_stockout_cost.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</span>
             </div>
           </div>
 
@@ -238,15 +238,15 @@ export default function OptimizationView({ onNavigateTab }) {
             {simData.scenarios.map((sc) => {
               const isWinner = sc.scenario_id === simData.recommended_scenario_id;
               return (
-                <div 
-                  key={sc.scenario_id} 
+                <div
+                  key={sc.scenario_id}
                   id={sc.scenario_id}
                   className={`clean-card scenario-card ${isWinner ? 'scenario-winner' : ''}`}
                 >
                   {isWinner && (
                     <div className="winner-badge">
                       <CheckCircle2 size={13} color="#FFFFFF" />
-                      <span>OPTIMAL SOLUTION RECOMMENDED</span>
+                      <span>Recommended</span>
                     </div>
                   )}
 
@@ -259,24 +259,24 @@ export default function OptimizationView({ onNavigateTab }) {
 
                   <div className="scenario-stats-grid">
                     <div className="stat-box">
-                      <span className="stat-label">Estimated Total Cost</span>
-                      <span className="stat-val mono text-primary">INR {sc.estimated_total_cost.toLocaleString()}</span>
+                      <span className="stat-label">Cost</span>
+                      <span className="stat-val mono text-primary">₹{sc.estimated_total_cost.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</span>
                     </div>
 
                     <div className="stat-box">
-                      <span className="stat-label">Expected Service Level</span>
+                      <span className="stat-label">Service level</span>
                       <span className={`stat-val mono ${sc.expected_service_level >= 0.9 ? 'text-emerald' : 'text-amber'}`}>
                         {(sc.expected_service_level * 100).toFixed(1)}%
                       </span>
                     </div>
 
                     <div className="stat-box">
-                      <span className="stat-label">Stockout Exposure</span>
+                      <span className="stat-label">Units short</span>
                       <span className="stat-val mono text-rose">{sc.stockout_exposure_units} Units</span>
                     </div>
 
                     <div className="stat-box">
-                      <span className="stat-label">Effective Lead Time</span>
+                      <span className="stat-label">Lead time</span>
                       <span className="stat-val mono">+{sc.arrival_day_offset} Days</span>
                     </div>
                   </div>
@@ -285,7 +285,7 @@ export default function OptimizationView({ onNavigateTab }) {
 
                   {sc.constraints_violated.length > 0 && (
                     <div className="violations-container">
-                      <span className="viol-title">Constraint Warnings:</span>
+                      <span className="viol-title">Constraints not met</span>
                       {sc.constraints_violated.map((v, i) => (
                         <div key={i} className="viol-item">
                           <ShieldAlert size={13} color="#D97706" />
@@ -296,11 +296,11 @@ export default function OptimizationView({ onNavigateTab }) {
                   )}
 
                   {isWinner && (
-                    <button 
+                    <button
                       className="btn btn-success btn-full mt-3"
                       onClick={() => onNavigateTab('actions')}
                     >
-                      <span>Authorize Recommended Action in Action Center</span>
+                      <span>Send for approval</span>
                       <ArrowRight size={15} />
                     </button>
                   )}

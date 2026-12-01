@@ -54,9 +54,9 @@ export default function SuppliersView({ onNavigateTab }) {
     <div className="view-page" id="supplier-intelligence-view">
       <div className="view-header">
         <div>
-          <h1 className="view-title">Supplier Intelligence & Procurement</h1>
+          <h1 className="view-title">Suppliers</h1>
           <p className="view-description">
-            Vendor scorecards, lead-time standard deviations, defect rates, and contractual purchase order generation.
+            On-time delivery, lead-time variability and defect rates by supplier. Draft purchase orders from here.
           </p>
         </div>
         <button 
@@ -68,7 +68,7 @@ export default function SuppliersView({ onNavigateTab }) {
           }}
         >
           <Plus size={16} />
-          <span>Generate Draft PO</span>
+          <span>New purchase order</span>
         </button>
       </div>
 
@@ -102,26 +102,26 @@ export default function SuppliersView({ onNavigateTab }) {
 
               <div className="supplier-metrics-grid">
                 <div className="metric-cell">
-                  <span className="cell-label">On-Time Delivery</span>
+                  <span className="cell-label">On-time delivery</span>
                   <span className={`cell-val mono ${sup.on_time_delivery_rate >= 0.9 ? 'text-emerald' : 'text-rose'}`}>
                     {(sup.on_time_delivery_rate * 100).toFixed(1)}%
                   </span>
                 </div>
 
                 <div className="metric-cell">
-                  <span className="cell-label">Lead Time SLA</span>
+                  <span className="cell-label">Lead time</span>
                   <span className="cell-val mono">{sup.base_lead_time_days}d ± {sup.lead_time_variance_days}d</span>
                 </div>
 
                 <div className="metric-cell">
-                  <span className="cell-label">Inbound Defect Rate</span>
+                  <span className="cell-label">Defect rate</span>
                   <span className={`cell-val mono ${sup.defect_rate > 0.02 ? 'text-rose' : 'text-muted'}`}>
                     {(sup.defect_rate * 100).toFixed(2)}%
                   </span>
                 </div>
 
                 <div className="metric-cell">
-                  <span className="cell-label">Contractual MOQ</span>
+                  <span className="cell-label">MOQ</span>
                   <span className="cell-val mono">{sup.min_order_qty} Units</span>
                 </div>
               </div>
@@ -146,9 +146,9 @@ export default function SuppliersView({ onNavigateTab }) {
           <div className="modal-container glass-panel" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <div className="modal-title-group">
-                <Factory size={20} color="#06B6D4" />
+                <Factory size={20} color="#1D4ED8" />
                 <div>
-                  <h3>Automated Purchase Order Generator</h3>
+                  <h3>New purchase order</h3>
                   <p className="modal-subtitle">Calculates volume discounts and DOA approval routing</p>
                 </div>
               </div>
@@ -161,7 +161,7 @@ export default function SuppliersView({ onNavigateTab }) {
               {!draftResult ? (
                 <form onSubmit={handleGenerateDraft} className="draft-po-form">
                   <div className="form-group">
-                    <label>Select Product:</label>
+                    <label>Product</label>
                     <select 
                       value={selectedSku} 
                       onChange={(e) => setSelectedSku(e.target.value)}
@@ -174,7 +174,7 @@ export default function SuppliersView({ onNavigateTab }) {
                   </div>
 
                   <div className="form-group">
-                    <label>Destination Fulfillment Center:</label>
+                    <label>Deliver to</label>
                     <select 
                       value={selectedWh} 
                       onChange={(e) => setSelectedWh(e.target.value)}
@@ -187,7 +187,7 @@ export default function SuppliersView({ onNavigateTab }) {
                   </div>
 
                   <div className="form-group">
-                    <label>Order Quantity (Units):</label>
+                    <label>Quantity (units)</label>
                     <input 
                       type="number" 
                       min="100" 
@@ -196,7 +196,7 @@ export default function SuppliersView({ onNavigateTab }) {
                       onChange={(e) => setOrderQty(Number(e.target.value))}
                       className="input-field mono"
                     />
-                    <span className="helper-text">Discounts: 4.5% at 500+ units, 8.0% at 1,500+ units</span>
+                    <span className="helper-text">Volume discount: 4.5% from 500 units, 8% from 1,500</span>
                   </div>
 
                   <button 
@@ -204,47 +204,47 @@ export default function SuppliersView({ onNavigateTab }) {
                     className="btn btn-primary btn-full mt-3"
                     disabled={poLoading}
                   >
-                    <span>{poLoading ? 'Calculating Terms...' : 'Draft PO with Contractual Rebates'}</span>
+                    <span>{poLoading ? 'Drafting…' : 'Draft PO'}</span>
                   </button>
                 </form>
               ) : (
                 <div className="draft-result-box">
                   <div className="po-header-badge">
-                    <span className="badge badge-success">DRAFT GENERATED</span>
+                    <span className="badge badge-success">Draft</span>
                     <span className="po-code mono">{draftResult.draft_po_id}</span>
                   </div>
 
                   <div className="draft-details-table">
                     <div className="detail-row">
-                      <span>Supplier:</span>
+                      <span>Supplier</span>
                       <strong>{draftResult.supplier_name}</strong>
                     </div>
                     <div className="detail-row">
-                      <span>Product:</span>
+                      <span>Product</span>
                       <strong>{draftResult.product_name}</strong>
                     </div>
                     <div className="detail-row">
-                      <span>Order Quantity:</span>
+                      <span>Quantity</span>
                       <strong className="mono">{draftResult.order_quantity} Units</strong>
                     </div>
                     <div className="detail-row">
-                      <span>Base Unit Cost:</span>
-                      <span className="mono">INR {draftResult.base_unit_cost}</span>
+                      <span>Unit cost</span>
+                      <span className="mono">₹{draftResult.base_unit_cost}</span>
                     </div>
                     <div className="detail-row">
-                      <span>Volume Rebate Applied:</span>
+                      <span>Volume discount</span>
                       <strong className="mono text-emerald">-{draftResult.discount_percentage}%</strong>
                     </div>
                     <div className="detail-row highlight-row">
-                      <span>Total Commitment:</span>
-                      <strong className="mono text-cyan font-bold">INR {draftResult.total_commitment_inr.toLocaleString()}</strong>
+                      <span>Total</span>
+                      <strong className="mono text-blue font-bold">₹{draftResult.total_commitment_inr.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</strong>
                     </div>
                     <div className="detail-row">
-                      <span>Required DOA Approval:</span>
-                      <span className="badge badge-purple">{draftResult.requires_approval_by}</span>
+                      <span>Approver required</span>
+                      <span className="badge badge-info">{draftResult.requires_approval_by}</span>
                     </div>
                     <div className="detail-row">
-                      <span>Policy Authority Ref:</span>
+                      <span>Policy</span>
                       <span className="mono text-muted">{draftResult.policy_rule}</span>
                     </div>
                   </div>
@@ -256,7 +256,7 @@ export default function SuppliersView({ onNavigateTab }) {
                       onNavigateTab('actions');
                     }}
                   >
-                    <span>Submit to Action Center for Approval</span>
+                    <span>Submit for approval</span>
                   </button>
                 </div>
               )}

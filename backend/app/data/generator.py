@@ -22,6 +22,7 @@ WAREHOUSES_DEF = [
         "latitude": 19.2969,
         "longitude": 73.0631,
         "capacity_m3": 45000.0,
+        "target_utilization": 0.68,
         "holding_cost_rate": 0.016,
         "status": "Operational"
     },
@@ -33,8 +34,9 @@ WAREHOUSES_DEF = [
         "latitude": 28.4595,
         "longitude": 77.0266,
         "capacity_m3": 55000.0,
+        "target_utilization": 0.842,
         "holding_cost_rate": 0.019,
-        "status": "Constrained"  # 84% full
+        "status": "Constrained"  # seeded above 80% of capacity
     },
     {
         "id": "WH-BLR-01",
@@ -44,6 +46,7 @@ WAREHOUSES_DEF = [
         "latitude": 12.9716,
         "longitude": 77.5946,
         "capacity_m3": 40000.0,
+        "target_utilization": 0.61,
         "holding_cost_rate": 0.017,
         "status": "Operational"
     },
@@ -55,6 +58,7 @@ WAREHOUSES_DEF = [
         "latitude": 12.9738,
         "longitude": 79.9400,
         "capacity_m3": 35000.0,
+        "target_utilization": 0.57,
         "holding_cost_rate": 0.015,
         "status": "Operational"
     }

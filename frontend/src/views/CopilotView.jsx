@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
-import { 
-  Bot, 
-  Send, 
-  Sparkles, 
-  Cpu, 
-  BookOpen, 
-  CheckCircle2, 
+import React, { useState, useRef, useEffect } from 'react';
+import {
+  Bot,
+  Send,
+  Sparkles,
+  Cpu,
+  BookOpen,
+  CheckCircle2,
   ArrowRight,
   RefreshCw,
   Database,
@@ -13,19 +13,18 @@ import {
   Zap
 } from 'lucide-react';
 import { sendCopilotChat } from '../services/api';
+import Markdown from '../components/Markdown';
 
 export default function CopilotView({ onNavigateTab, onInspectEvidence }) {
   const [messages, setMessages] = useState([
     {
       id: 'msg-init',
       sender: 'agent',
-      thought_process: 'Initialized supply chain monitoring state across 4 hubs and 30 SKUs.',
-      tool_called: 'telemetry_bootstrap',
-      response_markdown: 
-        `### Welcome to ChainMind Copilot Studio\n\n` +
-        `I am your autonomous supply chain intelligence assistant. Connected to live operational databases, ` +
-        `machine learning demand models, Google OR-Tools optimization solvers, and internal procurement contracts.\n\n` +
-        `**Try asking one of the key questions below:**`,
+      thought_process: null,
+      tool_called: 'welcome',
+      response_markdown:
+        `I can answer questions about stock levels, shipments, suppliers and contracts across the Mumbai, Delhi NCR, Bengaluru and Chennai hubs. ` +
+        `Every answer shows the data it was built from.`,
       citations: [],
       evidence: null,
       action_proposal: null
@@ -33,6 +32,12 @@ export default function CopilotView({ onNavigateTab, onInspectEvidence }) {
   ]);
   const [prompt, setPrompt] = useState('');
   const [loading, setLoading] = useState(false);
+  const scrollRef = useRef(null);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+  }, [messages, loading]);
   const [activeEvidence, setActiveEvidence] = useState(null);
 
   const presetQueries = [
@@ -83,7 +88,7 @@ export default function CopilotView({ onNavigateTab, onInspectEvidence }) {
         {
           id: `err-${Date.now()}`,
           sender: 'agent',
-          response_markdown: `**Error:** Failed to execute agentic query (${err.message}).`,
+          response_markdown: `**Error:** Couldn't get an answer (${err.message}). Try again in a moment..`,
           citations: []
         }
       ]);
@@ -96,9 +101,9 @@ export default function CopilotView({ onNavigateTab, onInspectEvidence }) {
     <div className="view-page" id="copilot-studio-view">
       <div className="view-header">
         <div>
-          <h1 className="view-title">Supply Chain Copilot Studio</h1>
+          <h1 className="view-title">Copilot</h1>
           <p className="view-description">
-            Conversational reasoning layer connected directly to operational telemetry, predictive models, and mathematical solvers.
+            Ask questions in plain language. Answers are built from live inventory, shipment and contract data.
           </p>
         </div>
       </div>
@@ -106,7 +111,7 @@ export default function CopilotView({ onNavigateTab, onInspectEvidence }) {
       <div className="copilot-studio-grid">
         {/* Left Column: Full Chat Experience */}
         <div className="glass-panel copilot-chat-window">
-          <div className="chat-messages-container">
+          <div className="chat-messages-container" ref={scrollRef}>
             {messages.map((m) => {
               if (m.sender === 'user') {
                 return (
@@ -118,45 +123,40 @@ export default function CopilotView({ onNavigateTab, onInspectEvidence }) {
 
               return (
                 <div key={m.id} className="chat-bubble agent-bubble">
-                  {m.thought_process && (
-                    <div className="agent-thought-pill">
-                      <Sparkles size={12} color="#A855F7" />
-                      <span>{m.thought_process}</span>
-                    </div>
+                  {m.thought_process && m.tool_called && m.tool_called !== 'welcome' && (
+                    <details className="agent-trace">
+                      <summary>
+                        <span>How I got this</span>
+                        <code className="md-code">{m.tool_called}</code>
+                      </summary>
+                      <p>{m.thought_process}</p>
+                    </details>
                   )}
 
-                  <div className="agent-markdown-content">
-                    {m.response_markdown.split('\n\n').map((para, i) => (
-                      <p key={i} dangerouslySetInnerHTML={{ 
-                        __html: para
-                          .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-                          .replace(/`(.*?)`/g, '<code class="mono">$1</code>')
-                      }} />
-                    ))}
-                  </div>
+                  <Markdown source={m.response_markdown} />
 
                   {m.action_proposal && (
                     <div className="action-proposal-card">
                       <div className="proposal-header">
                         <CheckCircle2 size={16} color="#10B981" />
-                        <span className="proposal-title">Autonomous Action Proposal Generated</span>
+                        <span className="proposal-title">Suggested action</span>
                       </div>
                       <p className="proposal-desc">{m.action_proposal.title}</p>
                       <div className="proposal-metrics">
                         <div>
-                          <span className="metric-label">Estimated Cost:</span>
-                          <span className="metric-val mono text-rose">INR {m.action_proposal.cost?.toLocaleString()}</span>
+                          <span className="metric-label">Cost</span>
+                          <span className="metric-val mono text-rose">₹{m.action_proposal.cost?.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</span>
                         </div>
                         <div>
-                          <span className="metric-label">Protected Revenue:</span>
-                          <span className="metric-val mono text-emerald font-bold">INR {m.action_proposal.expected_savings?.toLocaleString()}</span>
+                          <span className="metric-label">Revenue protected</span>
+                          <span className="metric-val mono text-emerald font-bold">₹{m.action_proposal.expected_savings?.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</span>
                         </div>
                       </div>
-                      <button 
+                      <button
                         className="btn btn-success btn-sm mt-2"
                         onClick={() => onNavigateTab('actions')}
                       >
-                        <span>Approve in Action Center</span>
+                        <span>Review &amp; approve</span>
                         <ArrowRight size={14} />
                       </button>
                     </div>
@@ -164,7 +164,7 @@ export default function CopilotView({ onNavigateTab, onInspectEvidence }) {
 
                   {m.citations && m.citations.length > 0 && (
                     <div className="citation-container">
-                      <span className="citation-header"><BookOpen size={13} /> Verified Grounding:</span>
+                      <span className="citation-header"><BookOpen size={13} /> Sources</span>
                       <div className="citation-tags">
                         {m.citations.map((c, idx) => (
                           <span key={idx} className="badge badge-info">{c}</span>
@@ -175,7 +175,7 @@ export default function CopilotView({ onNavigateTab, onInspectEvidence }) {
 
                   {m.evidence && (
                     <div className="agent-footer-actions">
-                      <button 
+                      <button
                         className="btn-inspect-evidence"
                         onClick={() => {
                           setActiveEvidence({
@@ -186,7 +186,7 @@ export default function CopilotView({ onNavigateTab, onInspectEvidence }) {
                         }}
                       >
                         <Cpu size={13} />
-                        <span>View Live Telemetry in Inspector</span>
+                        <span>Show data used</span>
                       </button>
                     </div>
                   )}
@@ -196,17 +196,18 @@ export default function CopilotView({ onNavigateTab, onInspectEvidence }) {
 
             {loading && (
               <div className="agent-loading-indicator">
-                <RefreshCw size={16} className="spin" color="#38BDF8" />
-                <span>Agent Supervisor executing tool workflow...</span>
+                <RefreshCw size={16} className="spin" color="#1D4ED8" />
+                <span>Checking inventory, shipments and policies…</span>
               </div>
             )}
           </div>
 
           {/* Preset Prompts */}
+          {messages.length === 1 && (
           <div className="studio-preset-bar">
             {presetQueries.map((q, idx) => (
-              <button 
-                key={idx} 
+              <button
+                key={idx}
                 className="chip-btn"
                 onClick={() => handleSend(q)}
                 disabled={loading}
@@ -215,27 +216,27 @@ export default function CopilotView({ onNavigateTab, onInspectEvidence }) {
               </button>
             ))}
           </div>
+          )}
 
           {/* Chat Input */}
           <div className="studio-input-bar">
             <input
               id="copilot-studio-input"
               type="text"
-              placeholder="Ask ChainMind about stockouts, supplier contracts, delay trade-offs..."
+              placeholder="Ask about stockouts, suppliers, shipments…"
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSend()}
               className="copilot-input"
               disabled={loading}
             />
-            <button 
+            <button
               id="send-studio-msg-btn"
               className="btn btn-purple"
               onClick={() => handleSend()}
               disabled={loading || !prompt.trim()}
             >
-              <Send size={16} />
-              <span>Send</span>
+              <Send size={15} />
             </button>
           </div>
         </div>
@@ -244,26 +245,25 @@ export default function CopilotView({ onNavigateTab, onInspectEvidence }) {
         <div className="glass-panel copilot-telemetry-window">
           <div className="panel-header">
             <div className="panel-title-group">
-              <Terminal size={18} color="#38BDF8" />
-              <h3>Live Telemetry & Solvers Inspector</h3>
+              <Terminal size={16} />
+              <h3>Data used</h3>
             </div>
-            <span className="badge badge-purple">Real-Time State</span>
           </div>
 
           {activeEvidence ? (
             <div className="telemetry-details">
               <div className="evidence-section">
-                <span className="section-label">Active Tool Node:</span>
+                <span className="section-label">Tools</span>
                 <span className="badge badge-info mono">{activeEvidence.tool}</span>
               </div>
 
               <div className="evidence-section mt-2">
-                <span className="section-label">Supervisor Reasoning Trace:</span>
+                <span className="section-label">Reasoning</span>
                 <p className="thought-text text-muted">{activeEvidence.thought}</p>
               </div>
 
               <div className="evidence-section mt-3">
-                <span className="section-label">Payload & Constraint Telemetry:</span>
+                <span className="section-label">Raw output</span>
                 <pre className="evidence-json-block mono">
                   {JSON.stringify(activeEvidence.evidence, null, 2)}
                 </pre>
@@ -271,8 +271,8 @@ export default function CopilotView({ onNavigateTab, onInspectEvidence }) {
             </div>
           ) : (
             <div className="empty-telemetry-box">
-              <Cpu size={32} color="#64748B" />
-              <p>Ask a question or select an inquiry above. The supervisor agent's tool calls, SQL responses, and OR-Tools constraints will be visualized live here.</p>
+              <Cpu size={22} color="#94A3B8" />
+              <p>The tool calls and raw data behind each answer will appear here.</p>
             </div>
           )}
         </div>

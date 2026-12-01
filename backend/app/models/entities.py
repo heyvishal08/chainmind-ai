@@ -33,6 +33,9 @@ class Warehouse(Base):
     latitude = Column(Float, nullable=False)
     longitude = Column(Float, nullable=False)
     capacity_m3 = Column(Float, nullable=False)
+    # Volume taken by stock ChainMind doesn't track (other categories, other clients, returns, packaging).
+    # Utilization = (other_stock_m3 + tracked SKU volume) / capacity_m3.
+    other_stock_m3 = Column(Float, default=0.0, nullable=False)
     monthly_holding_cost_rate = Column(Float, default=0.018)  # 1.8% of inventory value / month
     status = Column(String(50), default="Operational")
 

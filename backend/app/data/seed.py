@@ -230,6 +230,21 @@ def run_seed():
         db.commit()
         print(f"[SUCCESS] Seeded {len(inventories)} inventory location nodes.")
 
+        # 5b. Warehouse occupancy: the 30 tracked SKUs fill only a sliver of each hub,
+        # so record the volume held by untracked stock to reach a realistic occupancy.
+        print("[WAREHOUSES] Setting hub occupancy from tracked + untracked stock...")
+        hub_utilization = {}
+        for w_data in WAREHOUSES_DEF:
+            wh = warehouses_map[w_data["id"]]
+            tracked_m3 = sum(
+                inv.current_stock * products_map[inv.product_id].volume_m3
+                for inv in inventories if inv.warehouse_id == wh.id
+            )
+            target_m3 = w_data.get("target_utilization", 0.0) * wh.capacity_m3
+            wh.other_stock_m3 = round(max(0.0, target_m3 - tracked_m3), 1)
+            hub_utilization[wh.id] = round((wh.other_stock_m3 + tracked_m3) / wh.capacity_m3 * 100.0, 1)
+        db.commit()
+
         # 6. Purchase Orders & Shipments
         print("[ORDERS] Seeding Purchase Orders and Shipments...")
         orders_data = [
@@ -303,6 +318,7 @@ def run_seed():
 
         # 7. Seed Cross-Domain Risk Events
         print("[RISKS] Seeding Risk Events Registry...")
+        del_util = hub_utilization["WH-DEL-01"]
         risks_data = [
             (
                 "RSK-2026-001",
@@ -339,13 +355,17 @@ def run_seed():
             (
                 "RSK-2026-003",
                 "Warehouse Capacity",
-                "Delhi NCR Mega Logistics Center Storage Constrained (84.2%)",
-                "Delhi NCR Hub has reached 84.2% volumetric capacity, approaching the critical 85% restriction limit defined in Corporate Procurement Policy §4.2.",
+                f"Delhi NCR Mega Logistics Center Storage Constrained ({del_util:.1f}%)",
+                (
+                    f"Delhi NCR Hub is at {del_util:.1f}% of volumetric capacity, "
+                    + ("above" if del_util >= 85.0 else "approaching")
+                    + " the 85% limit in Corporate Procurement Policy §4.2."
+                ),
                 None,
                 "WH-DEL-01",
                 None,
                 None,
-                "High",
+                "Critical" if del_util >= 85.0 else "High",
                 0.80,
                 115000.0,
                 7,

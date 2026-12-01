@@ -190,7 +190,7 @@ class AgenticCopilot:
         prompt = user_prompt.lower()
 
         # Case A: Stockout / Inventory depletion inquiry
-        if any(w in prompt for w in ["stockout", "out of stock", "run out", "inventory risk", "shortage"]):
+        if any(w in prompt for w in ["stockout", "stock out", "stock-out", "out of stock", "run out", "inventory risk", "shortage"]):
             tool_data = self.tool_query_stockout_risks(days_threshold=14)
             top_risk = tool_data["critical_items"][0] if tool_data["critical_items"] else None
             
@@ -360,12 +360,35 @@ class AgenticCopilot:
             }
 
     def _call_groq_agent(self, user_prompt: str) -> Dict[str, Any]:
-        """Optional Groq API calling when user sets GROQ_API_KEY in environment."""
-        # Provide tools context to prompt
+        """Optional Groq API calling when user sets GROQ_API_KEY in environment.
+
+        The LLM is grounded: the deterministic agent first selects and runs the
+        relevant tools against the database, and the LLM writes the answer using
+        only that tool output. Action proposals, citations and evidence come from
+        the tools, never from the model."""
+        grounded = self._run_deterministic_agent(user_prompt)
+        context = json.dumps(
+            {
+                "tools_called": grounded["tool_called"],
+                "tool_summary": grounded["tool_result_summary"],
+                "draft_answer": grounded["response_markdown"],
+                "tool_output": grounded["evidence"],
+                "citations": grounded["citations"],
+                "proposed_action": grounded["action_proposal"],
+            },
+            default=str,
+        )[:14000]
+
         system_prompt = (
-            "You are ChainMind AI, an elite Intelligent Supply Chain Copilot. "
-            "You have access to real-time inventory telemetry, Google OR-Tools optimization solvers, "
-            "and grounded supplier contracts. Answer accurately, cite verified policies, and propose actionable recommendations."
+            "You are ChainMind, a supply chain operations copilot for a consumer electronics "
+            "distributor with hubs in Mumbai, Delhi NCR, Bengaluru and Chennai. "
+            "Answer the user's question using ONLY the facts in the TOOL CONTEXT below. "
+            "Never invent products, SKUs, quantities, suppliers, costs or policies. If the context "
+            "does not contain the answer, say what data is missing. "
+            "Write for an operations manager: lead with the answer in one or two sentences, then "
+            "the supporting numbers (a short markdown table is fine), then a clear recommendation. "
+            "Keep it under 250 words. Cite policy sections exactly as they appear in the context.\n\n"
+            f"TOOL CONTEXT:\n{context}"
         )
 
         headers = {
@@ -380,21 +403,20 @@ class AgenticCopilot:
                 {"role": "user", "content": user_prompt}
             ],
             "temperature": 0.2,
-            "max_tokens": 1024
+            "max_tokens": 2048
         }
 
-        with httpx.Client(timeout=15.0) as client:
+        with httpx.Client(timeout=30.0) as client:
             resp = client.post("https://api.groq.com/openai/v1/chat/completions", headers=headers, json=payload)
             resp.raise_for_status()
             data = resp.json()
             llm_text = data["choices"][0]["message"]["content"]
 
+        if not llm_text or not llm_text.strip():
+            return grounded
+
         return {
-            "thought_process": f"Reasoned via Groq {settings.GROQ_MODEL}",
-            "tool_called": "groq_llm_inference",
-            "tool_result_summary": "Direct Groq LLM completion",
-            "response_markdown": llm_text,
-            "citations": [],
-            "action_proposal": None,
-            "evidence": {}
+            **grounded,
+            "thought_process": f"{grounded['thought_process']} Answer written by {settings.GROQ_MODEL} from the tool output.",
+            "response_markdown": llm_text.strip(),
         }

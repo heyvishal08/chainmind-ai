@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  CheckCircle2, 
-  XCircle, 
-  Play, 
-  Clock, 
-  ShieldCheck, 
-  DollarSign, 
-  ArrowRight, 
+import {
+  CheckCircle2,
+  XCircle,
+  Play,
+  Clock,
+  ShieldCheck,
+  DollarSign,
+  ArrowRight,
   FileCheck,
   Filter,
   UserCheck
@@ -52,9 +52,9 @@ export default function ActionCenterView() {
     <div className="view-page" id="action-center-view">
       <div className="view-header">
         <div>
-          <h1 className="view-title">Action Center & Human-in-the-Loop Governance</h1>
+          <h1 className="view-title">Approvals</h1>
           <p className="view-description">
-            Human approval queue for AI-proposed inventory transfers, emergency purchase orders, and logistics interventions with immutable audit logs.
+            Transfers, purchase orders and logistics changes proposed by Copilot wait here for sign-off. Every decision is logged.
           </p>
         </div>
 
@@ -74,7 +74,12 @@ export default function ActionCenterView() {
 
       {/* Actions Cards List */}
       <div className="actions-list-container">
-        {filtered.length === 0 ? (
+        {loading ? (
+          <div className="view-loading-container">
+            <div className="spinner"></div>
+            <p>Loading approvals…</p>
+          </div>
+        ) : filtered.length === 0 ? (
           <div className="empty-actions-box glass-panel">
             <CheckCircle2 size={32} color="#10B981" />
             <p>No actions matching filter "{selectedFilter}".</p>
@@ -87,26 +92,25 @@ export default function ActionCenterView() {
             const isRejected = action.status === 'Rejected';
 
             return (
-              <div 
-                key={action.id} 
+              <div
+                key={action.id}
                 id={`action-card-${action.id}`}
                 className={`glass-panel action-card ${isPending ? 'border-amber' : isExecuted ? 'border-emerald' : ''}`}
               >
                 <div className="action-card-header">
                   <div className="action-title-group">
                     <div className="action-type-pill">
-                      <span className="badge badge-purple">{action.category}</span>
+                      <span className="badge badge-info">{action.category}</span>
                       <span className="mono text-muted">{action.id}</span>
                     </div>
                     <h3 className="action-card-title">{action.title}</h3>
                   </div>
 
                   <div className="action-status-badge">
-                    <span className={`badge ${
-                      isPending ? 'badge-warning' : 
-                      isApproved ? 'badge-info' : 
-                      isExecuted ? 'badge-success' : 'badge-critical'
-                    }`}>
+                    <span className={`badge ${isPending ? 'badge-warning' :
+                      isApproved ? 'badge-info' :
+                        isExecuted ? 'badge-success' : 'badge-critical'
+                      }`}>
                       {action.status}
                     </span>
                   </div>
@@ -114,36 +118,36 @@ export default function ActionCenterView() {
 
                 <div className="action-content-body">
                   <div className="action-stmt-block">
-                    <span className="stmt-label">Problem Context:</span>
+                    <span className="stmt-label">Problem</span>
                     <p className="stmt-text">{action.problem_statement}</p>
                   </div>
 
                   <div className="action-stmt-block mt-2">
-                    <span className="stmt-label">Proposed Operational Action:</span>
-                    <p className="stmt-text text-cyan">{action.proposed_action}</p>
+                    <span className="stmt-label">Proposed action</span>
+                    <p className="stmt-text text-blue font-bold">{action.proposed_action}</p>
                   </div>
 
                   {/* Financial & ROI Row */}
                   <div className="action-metrics-row">
                     <div className="metric-cell">
-                      <span className="cell-label">Estimated Implementation Cost</span>
-                      <span className="cell-val mono text-rose">INR {action.estimated_cost.toLocaleString()}</span>
+                      <span className="cell-label">Cost</span>
+                      <span className="cell-val mono text-rose">₹{action.estimated_cost.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</span>
                     </div>
 
                     <div className="metric-cell">
-                      <span className="cell-label">Protected Revenue / Savings</span>
+                      <span className="cell-label">Revenue protected</span>
                       <span className="cell-val mono text-emerald font-bold">
-                        INR {action.expected_savings_or_revenue_protected.toLocaleString()}
+                        ₹{action.expected_savings_or_revenue_protected.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
                       </span>
                     </div>
 
                     <div className="metric-cell">
-                      <span className="cell-label">Net Projected ROI</span>
-                      <span className="cell-val mono text-cyan">{action.net_roi}x Benefit</span>
+                      <span className="cell-label">Return</span>
+                      <span className="cell-val mono text-blue font-bold">{action.net_roi}x Benefit</span>
                     </div>
 
                     <div className="metric-cell">
-                      <span className="cell-label">Initiated By</span>
+                      <span className="cell-label">Proposed by</span>
                       <span className="cell-val mono text-muted">{action.created_by}</span>
                     </div>
                   </div>
@@ -151,8 +155,8 @@ export default function ActionCenterView() {
                   {/* Policy Citation */}
                   {action.policy_citation && (
                     <div className="action-citation-box">
-                      <FileCheck size={14} color="#38BDF8" />
-                      <span className="mono text-muted"><strong>Policy Grounding:</strong> {action.policy_citation}</span>
+                      <FileCheck size={14} color="#1D4ED8" />
+                      <span className="mono text-secondary"><strong>Policy Grounding:</strong> {action.policy_citation}</span>
                     </div>
                   )}
 
@@ -161,7 +165,7 @@ export default function ActionCenterView() {
                     <div className="execution-audit-box mt-3">
                       <div className="audit-header">
                         <UserCheck size={14} color="#10B981" />
-                        <span className="text-emerald font-bold">Execution Confirmed & Logged</span>
+                        <span className="text-emerald font-bold">Executed</span>
                       </div>
                       <p className="audit-text mono text-muted">{action.execution_result}</p>
                     </div>
@@ -178,7 +182,7 @@ export default function ActionCenterView() {
                   <div className="footer-action-buttons">
                     {isPending && (
                       <>
-                        <button 
+                        <button
                           className="btn btn-danger btn-sm"
                           onClick={() => handleDecision(action.id, 'Reject')}
                           disabled={actingId === action.id}
@@ -186,32 +190,32 @@ export default function ActionCenterView() {
                           <XCircle size={15} />
                           <span>Reject</span>
                         </button>
-                        <button 
+                        <button
                           className="btn btn-success btn-sm"
                           onClick={() => handleDecision(action.id, 'Approve')}
                           disabled={actingId === action.id}
                         >
                           <CheckCircle2 size={15} />
-                          <span>Approve Action</span>
+                          <span>Approve</span>
                         </button>
                       </>
                     )}
 
                     {isApproved && (
-                      <button 
+                      <button
                         className="btn btn-primary btn-sm"
                         onClick={() => handleDecision(action.id, 'Execute')}
                         disabled={actingId === action.id}
                       >
                         <Play size={15} />
-                        <span>Dispatch & Execute Manifest</span>
+                        <span>Execute</span>
                       </button>
                     )}
 
                     {isExecuted && (
                       <span className="badge badge-success">
                         <CheckCircle2 size={13} />
-                        <span>Audit Record Locked</span>
+                        <span>Logged</span>
                       </span>
                     )}
                   </div>

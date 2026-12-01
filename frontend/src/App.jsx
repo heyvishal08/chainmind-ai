@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import Sidebar from './components/Sidebar';
 import Navbar from './components/Navbar';
 import CopilotDrawer from './components/CopilotDrawer';
 import EvidenceModal from './components/EvidenceModal';
@@ -19,6 +20,7 @@ import './App.css';
 export default function App() {
   const [activeTab, setActiveTab] = useState('overview');
   const [isCopilotOpen, setIsCopilotOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [pendingCount, setPendingCount] = useState(0);
 
   // Evidence modal state
@@ -33,8 +35,10 @@ export default function App() {
         const pending = actions.filter(a => a.status === 'Pending Approval').length;
         setPendingCount(pending);
       })
-      .catch(() => {});
+      .catch(() => { });
   }, [activeTab]);
+
+  const openCopilot = useCallback(() => setIsCopilotOpen(true), []);
 
   const handleOpenEvidence = (data, thought, tool) => {
     setEvidenceData(data);
@@ -44,41 +48,58 @@ export default function App() {
   };
 
   return (
-    <div className="app-layout">
-      {/* Top Navigation */}
-      <Navbar 
-        activeTab={activeTab} 
-        setActiveTab={setActiveTab} 
+    <div className="app-shell">
+      {/* Persistent SaaS Left Sidebar */}
+      <Sidebar
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
         onOpenCopilot={() => setIsCopilotOpen(true)}
         pendingActionsCount={pendingCount}
+        mobileOpen={mobileMenuOpen}
+        onCloseMobile={() => setMobileMenuOpen(false)}
       />
 
-      {/* Main View Router */}
-      <main className="main-content-container">
-        {activeTab === 'overview' && (
-          <OverviewView 
-            onOpenCopilot={() => setIsCopilotOpen(true)} 
-            onNavigateTab={setActiveTab} 
-          />
-        )}
-        {activeTab === 'copilot' && (
-          <CopilotView 
-            onNavigateTab={setActiveTab}
-            onInspectEvidence={handleOpenEvidence}
-          />
-        )}
-        {activeTab === 'forecasting' && <ForecastingView />}
-        {activeTab === 'inventory' && <InventoryView onNavigateTab={setActiveTab} />}
-        {activeTab === 'logistics' && <LogisticsView onNavigateTab={setActiveTab} />}
-        {activeTab === 'suppliers' && <SuppliersView onNavigateTab={setActiveTab} />}
-        {activeTab === 'optimization' && <OptimizationView onNavigateTab={setActiveTab} />}
-        {activeTab === 'knowledge' && <KnowledgeView />}
-        {activeTab === 'actions' && <ActionCenterView />}
-      </main>
+      {/* Right Workspace Column */}
+      <div className="app-main-column">
+        <Navbar
+          activeTab={activeTab}
+          onNavigate={setActiveTab}
+          onOpenCopilot={openCopilot}
+          onOpenMobileMenu={() => setMobileMenuOpen(true)}
+          pendingActionsCount={pendingCount}
+        />
+
+        <main className="main-content-container">
+          {activeTab === 'overview' && (
+            <OverviewView
+              onOpenCopilot={() => setIsCopilotOpen(true)}
+              onNavigateTab={setActiveTab}
+            />
+          )}
+          {activeTab === 'copilot' && (
+            <CopilotView
+              onNavigateTab={setActiveTab}
+              onInspectEvidence={handleOpenEvidence}
+            />
+          )}
+          {activeTab === 'forecasting' && <ForecastingView />}
+          {activeTab === 'inventory' && (
+            <InventoryView
+              onNavigateTab={setActiveTab}
+              onOpenCopilot={() => setIsCopilotOpen(true)}
+            />
+          )}
+          {activeTab === 'logistics' && <LogisticsView onNavigateTab={setActiveTab} />}
+          {activeTab === 'suppliers' && <SuppliersView onNavigateTab={setActiveTab} />}
+          {activeTab === 'optimization' && <OptimizationView onNavigateTab={setActiveTab} />}
+          {activeTab === 'knowledge' && <KnowledgeView />}
+          {activeTab === 'actions' && <ActionCenterView />}
+        </main>
+      </div>
 
       {/* Slide-Over Copilot Quick Drawer */}
-      <CopilotDrawer 
-        isOpen={isCopilotOpen} 
+      <CopilotDrawer
+        isOpen={isCopilotOpen}
         onClose={() => setIsCopilotOpen(false)}
         onInspectEvidence={handleOpenEvidence}
         onNavigateToActionCenter={() => {
@@ -88,8 +109,8 @@ export default function App() {
       />
 
       {/* Inspectable Telemetry & Evidence Modal */}
-      <EvidenceModal 
-        isOpen={evidenceModalOpen} 
+      <EvidenceModal
+        isOpen={evidenceModalOpen}
         onClose={() => setEvidenceModalOpen(false)}
         evidenceData={evidenceData}
         thoughtProcess={evidenceThought}

@@ -29,6 +29,7 @@ class WarehouseOut(BaseSchema):
     latitude: float
     longitude: float
     capacity_m3: float
+    other_stock_m3: float = 0.0
     monthly_holding_cost_rate: float
     status: str
 

@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Boxes, 
-  Search, 
-  TrendingUp, 
-  Zap, 
+import {
+  Boxes,
+  Search,
+  TrendingUp,
+  Zap,
   X,
   Bot,
   AlertTriangle,
@@ -56,9 +56,9 @@ export default function InventoryView({ onNavigateTab, onOpenCopilot }) {
     <div className="view-page" id="inventory-intelligence-view">
       <div className="view-header">
         <div>
-          <h1 className="view-title">Inventory Intelligence & Replenishment</h1>
+          <h1 className="view-title">Inventory</h1>
           <p className="view-description">
-            Multi-echelon stock health monitoring, Safety Stock ($SS$), Reorder Point ($ROP$), and days-of-supply telemetry.
+            Stock, safety stock and reorder points for every SKU at every hub. Select a row to see how each number is calculated.
           </p>
         </div>
       </div>
@@ -78,9 +78,9 @@ export default function InventoryView({ onNavigateTab, onOpenCopilot }) {
         </div>
 
         <div className="filter-dropdowns">
-          <select 
+          <select
             id="inv-warehouse-filter"
-            value={selectedWh} 
+            value={selectedWh}
             onChange={(e) => handleFilterChange(e.target.value, selectedCat)}
             className="select-field"
           >
@@ -90,9 +90,9 @@ export default function InventoryView({ onNavigateTab, onOpenCopilot }) {
             ))}
           </select>
 
-          <select 
+          <select
             id="inv-category-filter"
-            value={selectedCat} 
+            value={selectedCat}
             onChange={(e) => handleFilterChange(selectedWh, e.target.value)}
             className="select-field"
           >
@@ -105,25 +105,31 @@ export default function InventoryView({ onNavigateTab, onOpenCopilot }) {
         </div>
 
         <div className="filter-stats mono text-muted text-xs">
-          Tracking {filteredItems.length} Node Positions
+          {filteredItems.length} rows
         </div>
       </div>
 
       {/* Inventory Nodes Table */}
-      <div className="clean-card table-panel">
+      {loading ? (
+        <div className="view-loading-container">
+          <div className="spinner"></div>
+          <p>Loading inventory…</p>
+        </div>
+      ) : (
+        <div className="clean-card table-panel">
         <div className="table-wrapper">
           <table className="data-table">
             <thead>
               <tr>
-                <th>Product / SKU</th>
-                <th>Fulfillment Center</th>
-                <th>Current Stock</th>
-                <th>Safety Stock (SS)</th>
-                <th>Reorder Point (ROP)</th>
-                <th>In-Transit PO</th>
-                <th>Days of Supply</th>
-                <th>Stockout Risk</th>
-                <th>Inspect</th>
+                <th>Product</th>
+                <th>Hub</th>
+                <th>On hand</th>
+                <th>Safety stock</th>
+                <th>Reorder point</th>
+                <th>Inbound</th>
+                <th>Days of cover</th>
+                <th>Stockout risk</th>
+                <th></th>
               </tr>
             </thead>
             <tbody>
@@ -133,8 +139,8 @@ export default function InventoryView({ onNavigateTab, onOpenCopilot }) {
                 const isExcess = item.days_of_supply > 60.0;
 
                 return (
-                  <tr 
-                    key={`${item.product_id}-${item.warehouse_id}`} 
+                  <tr
+                    key={`${item.product_id}-${item.warehouse_id}`}
                     className={`table-row-hoverable ${isCritical ? 'row-critical' : ''}`}
                     onClick={() => setSelectedItem(item)}
                   >
@@ -161,7 +167,7 @@ export default function InventoryView({ onNavigateTab, onOpenCopilot }) {
                     </td>
                     <td>
                       <div className="risk-score-pill">
-                        <div 
+                        <div
                           className={`risk-score-bar ${item.stockout_risk_score > 70 ? 'bg-rose' : item.stockout_risk_score > 40 ? 'bg-amber' : 'bg-emerald'}`}
                           style={{ width: `${Math.min(100, item.stockout_risk_score)}%` }}
                         />
@@ -169,14 +175,14 @@ export default function InventoryView({ onNavigateTab, onOpenCopilot }) {
                       </div>
                     </td>
                     <td>
-                      <button 
+                      <button
                         className="btn btn-secondary btn-sm"
                         onClick={(e) => {
                           e.stopPropagation();
                           setSelectedItem(item);
                         }}
                       >
-                        Inspect
+                        Details
                       </button>
                     </td>
                   </tr>
@@ -186,6 +192,7 @@ export default function InventoryView({ onNavigateTab, onOpenCopilot }) {
           </table>
         </div>
       </div>
+      )}
 
       {/* SKU Deep-Dive Operational Drawer */}
       {selectedItem && (
@@ -206,21 +213,21 @@ export default function InventoryView({ onNavigateTab, onOpenCopilot }) {
             {/* Quick Metrics Grid */}
             <div className="inspector-metrics-grid mt-3">
               <div className="clean-card insp-metric-card">
-                <span className="insp-label">Current On-Hand</span>
+                <span className="insp-label">On hand</span>
                 <span className="insp-val mono">{selectedItem.current_stock.toLocaleString()} Units</span>
               </div>
               <div className="clean-card insp-metric-card">
-                <span className="insp-label">Days of Supply (DOS)</span>
+                <span className="insp-label">Days of cover</span>
                 <span className={`insp-val mono ${selectedItem.days_of_supply < 7 ? 'text-rose' : 'text-emerald'}`}>
                   {selectedItem.days_of_supply.toFixed(1)} Days
                 </span>
               </div>
               <div className="clean-card insp-metric-card">
-                <span className="insp-label">Safety Stock (SS)</span>
+                <span className="insp-label">Safety stock</span>
                 <span className="insp-val mono">{selectedItem.safety_stock.toLocaleString()} Units</span>
               </div>
               <div className="clean-card insp-metric-card">
-                <span className="insp-label">Reorder Point (ROP)</span>
+                <span className="insp-label">Reorder point</span>
                 <span className="insp-val mono text-primary">{selectedItem.reorder_point.toLocaleString()} Units</span>
               </div>
             </div>
@@ -228,8 +235,8 @@ export default function InventoryView({ onNavigateTab, onOpenCopilot }) {
             {/* Scientific Formulas & Parameters Breakdown */}
             <div className="clean-card inspector-formula-section mt-3">
               <div className="formula-sec-header">
-                <Info size={14} color="#3B82F6" />
-                <span className="font-bold text-xs uppercase text-primary">Multi-Echelon Replenishment Math</span>
+                <Info size={14} color="#1D4ED8" />
+                <span className="font-bold text-xs uppercase text-primary">How this is calculated</span>
               </div>
 
               <div className="formula-row mt-2">
@@ -247,7 +254,7 @@ export default function InventoryView({ onNavigateTab, onOpenCopilot }) {
                   <strong>Reorder Point Formula:</strong>
                   <code>ROP = (Daily Demand × Lead Time) + Safety Stock</code>
                   <p className="formula-desc text-muted">
-                    When on-hand + in-transit stock falls below <strong>{selectedItem.reorder_point} units</strong>, an autonomous purchase order triggers immediately.
+                    When on-hand + in-transit stock falls below <strong>{selectedItem.reorder_point} units</strong>, Copilot drafts a purchase order for approval.
                   </p>
                 </div>
               </div>
@@ -255,14 +262,14 @@ export default function InventoryView({ onNavigateTab, onOpenCopilot }) {
 
             {/* Quick Operational Actions */}
             <div className="inspector-actions-row mt-4">
-              <button 
+              <button
                 className="btn btn-primary btn-full"
                 onClick={() => onNavigateTab('optimization')}
               >
                 <Zap size={14} />
-                <span>Simulate Disruption in Lab</span>
+                <span>Plan a scenario</span>
               </button>
-              <button 
+              <button
                 className="btn btn-secondary btn-full"
                 onClick={() => {
                   setSelectedItem(null);
@@ -270,7 +277,7 @@ export default function InventoryView({ onNavigateTab, onOpenCopilot }) {
                 }}
               >
                 <Bot size={14} />
-                <span>Consult Copilot on SKU</span>
+                <span>Ask Copilot</span>
               </button>
             </div>
           </div>

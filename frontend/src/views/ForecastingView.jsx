@@ -100,16 +100,16 @@ export default function ForecastingView() {
     return (
       <div className="forecast-chart-container">
         <div className="chart-legend">
-          <div className="legend-item"><span className="legend-line line-blue"></span> Actuals (Last 20d)</div>
-          <div className="legend-item"><span className="legend-line line-slate"></span> Forecast P50 Median</div>
-          <div className="legend-item"><span className="legend-box box-slate"></span> P10 – P90 Uncertainty Interval</div>
+          <div className="legend-item"><span className="legend-line line-blue"></span> Actual</div>
+          <div className="legend-item"><span className="legend-line line-slate"></span> Forecast (P50)</div>
+          <div className="legend-item"><span className="legend-box box-slate"></span> P10–P90 range</div>
         </div>
 
         <svg viewBox={`0 0 ${chartWidth} ${chartHeight}`} className="forecast-svg">
           {/* Grid lines */}
-          <line x1={padding} y1={padding} x2={chartWidth - padding} y2={padding} stroke="rgba(255,255,255,0.06)" />
-          <line x1={padding} y1={chartHeight / 2} x2={chartWidth - padding} y2={chartHeight / 2} stroke="rgba(255,255,255,0.06)" />
-          <line x1={padding} y1={chartHeight - padding} x2={chartWidth - padding} y2={chartHeight - padding} stroke="rgba(255,255,255,0.1)" />
+          <line x1={padding} y1={padding} x2={chartWidth - padding} y2={padding} stroke="#E2E8F0" strokeDasharray="3 3" />
+          <line x1={padding} y1={chartHeight / 2} x2={chartWidth - padding} y2={chartHeight / 2} stroke="#E2E8F0" strokeDasharray="3 3" />
+          <line x1={padding} y1={chartHeight - padding} x2={chartWidth - padding} y2={chartHeight - padding} stroke="#CBD5E1" />
 
           {/* Division Line between History and Future */}
           {lastHist && (
@@ -118,33 +118,33 @@ export default function ForecastingView() {
               y1={padding} 
               x2={lastHist.x} 
               y2={chartHeight - padding} 
-              stroke="rgba(148, 163, 184, 0.3)" 
+              stroke="#64748B" 
               strokeDasharray="4 4" 
             />
           )}
 
           {/* Uncertainty Band Fill */}
-          <polygon points={bandPolygon} fill="rgba(148, 163, 184, 0.08)" />
+          <polygon points={bandPolygon} fill="rgba(37, 99, 235, 0.1)" />
 
           {/* Historical Line */}
-          <path d={histPath} fill="none" stroke="#3B82F6" strokeWidth="2" />
+          <path d={histPath} fill="none" stroke="#1D4ED8" strokeWidth="2.25" />
 
           {/* Historical Points */}
           {histCoords.map((c, i) => (
-            <circle key={`hist-${i}`} cx={c.x} cy={c.y} r="2.5" fill="#3B82F6" />
+            <circle key={`hist-${i}`} cx={c.x} cy={c.y} r="2.75" fill="#1D4ED8" />
           ))}
 
           {/* Forecast P50 Line */}
-          <polyline points={p50Points} fill="none" stroke="#94A3B8" strokeWidth="2" strokeDasharray="3 3" />
+          <polyline points={p50Points} fill="none" stroke="#475569" strokeWidth="2" strokeDasharray="4 4" />
 
           {/* Forecast P50 Points */}
           {futureCoords.map((c, i) => (
-            <circle key={`fut-${i}`} cx={c.x} cy={c.yP50} r="2.5" fill="#94A3B8" />
+            <circle key={`fut-${i}`} cx={c.x} cy={c.yP50} r="2.75" fill="#475569" />
           ))}
 
           {/* X Axis Label */}
-          <text x={padding} y={chartHeight - 12} fill="#64748B" fontSize="11" className="mono">History</text>
-          <text x={chartWidth - padding - 60} y={chartHeight - 12} fill="#94A3B8" fontSize="11" className="mono">Projection (P50)</text>
+          <text x={padding} y={chartHeight - 12} fill="#64748B" fontSize="11" className="mono">History (20d)</text>
+          <text x={chartWidth - padding - 80} y={chartHeight - 12} fill="#475569" fontSize="11" className="mono">Projection (P50)</text>
         </svg>
       </div>
     );
@@ -154,9 +154,9 @@ export default function ForecastingView() {
     <div className="view-page" id="forecasting-studio-view">
       <div className="view-header">
         <div>
-          <h1 className="view-title">Demand Forecasting Intelligence</h1>
+          <h1 className="view-title">Demand forecast</h1>
           <p className="view-description">
-            Time-series machine learning backtesting with lag feature engineering and P10/P50/P90 prediction intervals.
+            Daily demand by SKU and hub, with P10–P90 ranges and backtest accuracy.
           </p>
         </div>
       </div>
@@ -164,7 +164,7 @@ export default function ForecastingView() {
       {/* Control Bar: Selectors */}
       <form onSubmit={handleRun} className="glass-panel forecast-controls-bar">
         <div className="control-group">
-          <label>Product SKU:</label>
+          <label>Product</label>
           <select 
             id="forecast-sku-select"
             value={selectedSku} 
@@ -178,7 +178,7 @@ export default function ForecastingView() {
         </div>
 
         <div className="control-group">
-          <label>Fulfillment Warehouse:</label>
+          <label>Hub</label>
           <select 
             id="forecast-wh-select"
             value={selectedWh} 
@@ -192,7 +192,7 @@ export default function ForecastingView() {
         </div>
 
         <div className="control-group">
-          <label>Horizon (Days):</label>
+          <label>Horizon</label>
           <select 
             id="forecast-horizon-select"
             value={horizon} 
@@ -213,7 +213,7 @@ export default function ForecastingView() {
           disabled={loading}
         >
           <Play size={15} />
-          <span>{loading ? 'Forecasting...' : 'Run ML Pipeline'}</span>
+          <span>{loading ? 'Running…' : 'Run forecast'}</span>
         </button>
       </form>
 
@@ -224,7 +224,7 @@ export default function ForecastingView() {
           <div className="glass-panel chart-panel">
             <div className="panel-header">
               <div>
-                <h3>{forecastData.product_name} (`{forecastData.product_id}`)</h3>
+                <h3>{forecastData.product_name} ({forecastData.product_id})</h3>
                 <span className="mono text-muted">Model: {forecastData.model_name}</span>
               </div>
               <div className="badge-group">
@@ -236,7 +236,7 @@ export default function ForecastingView() {
             {renderChart()}
 
             <div className="model-explain-footer">
-              <Info size={16} color="#38BDF8" />
+              <Info size={16} color="#1D4ED8" />
               <span>
                 Engine trained with walk-forward time-series backtesting using 5 lag features, 
                 rolling moving averages, and festive seasonality multipliers to eliminate lookahead data leakage.
@@ -247,8 +247,8 @@ export default function ForecastingView() {
           {/* Daily Predictions Breakdown Table */}
           <div className="glass-panel table-panel">
             <div className="panel-header">
-              <h3>Projected Daily Demand</h3>
-              <span className="badge badge-purple">{forecastData.horizon_days} Days Horizon</span>
+              <h3>Daily forecast</h3>
+              <span className="badge badge-info">{forecastData.horizon_days} Days Horizon</span>
             </div>
 
             <div className="table-wrapper">
@@ -256,9 +256,9 @@ export default function ForecastingView() {
                 <thead>
                   <tr>
                     <th>Date</th>
-                    <th>P10 (Low)</th>
-                    <th>P50 (Median)</th>
-                    <th>P90 (High)</th>
+                    <th>P10</th>
+                    <th>P50</th>
+                    <th>P90</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -266,8 +266,8 @@ export default function ForecastingView() {
                     <tr key={pt.date}>
                       <td className="mono">{pt.date}</td>
                       <td className="mono text-muted">{pt.p10}</td>
-                      <td className="mono font-bold text-cyan">{pt.p50}</td>
-                      <td className="mono text-purple">{pt.p90}</td>
+                      <td className="mono font-bold text-blue">{pt.p50}</td>
+                      <td className="mono text-slate">{pt.p90}</td>
                     </tr>
                   ))}
                 </tbody>

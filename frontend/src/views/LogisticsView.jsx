@@ -30,9 +30,9 @@ export default function LogisticsView({ onNavigateTab }) {
     <div className="view-page" id="logistics-shipments-view">
       <div className="view-header">
         <div>
-          <h1 className="view-title">Logistics & Shipment Intelligence</h1>
+          <h1 className="view-title">Shipments</h1>
           <p className="view-description">
-            Live shipment tracking with predictive machine learning delay risk, carrier SLAs, and downstream stockout correlation.
+            Inbound shipments, predicted delays and which hubs they put at risk.
           </p>
         </div>
       </div>
@@ -47,11 +47,11 @@ export default function LogisticsView({ onNavigateTab }) {
             </div>
             <div className="carrier-metrics">
               <div>
-                <span className="metric-label">Contract SLA</span>
+                <span className="metric-label">On-time SLA</span>
                 <span className="metric-val mono text-emerald">{c.on_time_rate}%</span>
               </div>
               <div>
-                <span className="metric-label">Average Delay</span>
+                <span className="metric-label">Avg. delay</span>
                 <span className="metric-val mono">{c.avg_delay_hours} hrs</span>
               </div>
             </div>
@@ -64,8 +64,8 @@ export default function LogisticsView({ onNavigateTab }) {
       <div className="glass-panel table-panel mt-4">
         <div className="panel-header">
           <div className="panel-title-group">
-            <Truck size={18} color="#06B6D4" />
-            <h3>In-Transit Shipments & Delay Predictions</h3>
+            <Truck size={18} color="#1D4ED8" />
+            <h3>In transit</h3>
           </div>
           <span className="badge badge-info">{shipments.length} Active Consignments</span>
         </div>
@@ -74,14 +74,14 @@ export default function LogisticsView({ onNavigateTab }) {
           <table className="data-table">
             <thead>
               <tr>
-                <th>Shipment / PO</th>
-                <th>Carrier & Mode</th>
-                <th>Origin ➔ Destination</th>
-                <th>Current Telemetry Location</th>
-                <th>Predicted Delay</th>
-                <th>Destination Coverage</th>
-                <th>Disruption Risk</th>
-                <th>Action</th>
+                <th>Shipment</th>
+                <th>Carrier</th>
+                <th>Route</th>
+                <th>Last seen</th>
+                <th>Predicted delay</th>
+                <th>Cover at destination</th>
+                <th>Impact</th>
+                <th></th>
               </tr>
             </thead>
             <tbody>
@@ -104,13 +104,13 @@ export default function LogisticsView({ onNavigateTab }) {
                     <td>
                       <div className="route-cell">
                         <span>{shp.origin}</span>
-                        <span className="route-arrow">➔</span>
-                        <span className="text-cyan">{shp.destination_warehouse}</span>
+                        <span className="route-arrow">→</span>
+                        <span className="text-blue font-bold">{shp.destination_warehouse}</span>
                       </div>
                     </td>
                     <td>
                       <div className="location-cell">
-                        <MapPin size={13} color="#38BDF8" />
+                        <MapPin size={13} color="#1D4ED8" />
                         <span className="mono">{shp.current_location}</span>
                       </div>
                     </td>
@@ -120,7 +120,7 @@ export default function LogisticsView({ onNavigateTab }) {
                           +{shp.predicted_delay_hours}h ({(shp.delay_probability * 100).toFixed(0)}% Prob)
                         </span>
                       ) : (
-                        <span className="badge badge-success mono">On-Schedule</span>
+                        <span className="badge badge-success mono">On schedule</span>
                       )}
                     </td>
                     <td>
@@ -137,8 +137,8 @@ export default function LogisticsView({ onNavigateTab }) {
                           className="btn btn-secondary btn-sm"
                           onClick={() => onNavigateTab('optimization')}
                         >
-                          <Zap size={13} color="#06B6D4" />
-                          <span>Simulate</span>
+                          <Zap size={13} color="#1D4ED8" />
+                          <span>Plan</span>
                         </button>
                       )}
                     </td>

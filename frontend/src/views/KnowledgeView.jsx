@@ -50,9 +50,9 @@ export default function KnowledgeView() {
     <div className="view-page" id="knowledge-hub-view">
       <div className="view-header">
         <div>
-          <h1 className="view-title">Knowledge Hub & Grounded RAG</h1>
+          <h1 className="view-title">Contracts &amp; SOPs</h1>
           <p className="view-description">
-            Semantic clause search across supplier contracts, corporate procurement DOA policies, and disruption playbooks with anti-hallucination abstention.
+            Search supplier contracts, procurement policies and playbooks. Answers quote the exact clause, or say when nothing matches.
           </p>
         </div>
       </div>
@@ -79,12 +79,12 @@ export default function KnowledgeView() {
                 onClick={() => handleSearch()}
                 disabled={loading}
               >
-                <span>{loading ? 'Retrieving...' : 'Search Grounded RAG'}</span>
+                <span>{loading ? 'Searching…' : 'Search'}</span>
               </button>
             </div>
 
             <div className="sample-queries-container">
-              <span className="samples-label">Preset Policy & Contract Questions:</span>
+              <span className="samples-label">Example questions</span>
               <div className="sample-chips">
                 {sampleQueries.map((sq, i) => (
                   <button 
@@ -108,20 +108,20 @@ export default function KnowledgeView() {
               <div className="result-header">
                 <div className="result-title-group">
                   <ShieldCheck size={16} color="#10B981" />
-                  <h3>Grounded Policy Findings</h3>
+                  <h3>Answer</h3>
                 </div>
                 {result.abstention_triggered ? (
-                  <span className="badge badge-warning">Abstention Triggered</span>
+                  <span className="badge badge-warning">No match found</span>
                 ) : (
-                  <span className="badge badge-success">Grounded & Verified</span>
+                  <span className="badge badge-success">Quoted from source</span>
                 )}
               </div>
 
               {result.abstention_triggered ? (
                 <div className="abstention-box">
-                  <AlertCircle size={20} color="#F59E0B" />
+                  <AlertCircle size={20} color="#B45309" />
                   <div>
-                    <h4 className="abstention-title">Governance Guardrail Engaged</h4>
+                    <h4 className="abstention-title">Nothing in the documents answers this</h4>
                     <p>{result.answer}</p>
                   </div>
                 </div>
@@ -141,7 +141,7 @@ export default function KnowledgeView() {
                           <div key={i} className="citation-card">
                             <div className="citation-top">
                               <span className="citation-doc-title">{c.document_title}</span>
-                              <span className="badge badge-purple mono">{c.section}</span>
+                              <span className="badge badge-info mono">{c.section}</span>
                             </div>
                             <blockquote className="citation-quote">
                               "{c.snippet}"
@@ -166,8 +166,8 @@ export default function KnowledgeView() {
           <div className="glass-panel docs-list-panel">
             <div className="panel-header">
               <div className="panel-title-group">
-                <BookOpen size={18} color="#06B6D4" />
-                <h3>Knowledge Hub Index</h3>
+                <BookOpen size={18} color="#1D4ED8" />
+                <h3>Indexed documents</h3>
               </div>
               <span className="badge badge-info">{docs.length} Documents</span>
             </div>
@@ -176,7 +176,7 @@ export default function KnowledgeView() {
               {docs.map((doc) => (
                 <div key={doc.id} className="doc-card">
                   <div className="doc-top">
-                    <FileText size={16} color="#38BDF8" />
+                    <FileText size={16} color="#1D4ED8" />
                     <div>
                       <h4 className="doc-title">{doc.title}</h4>
                       <span className="doc-meta mono text-muted">

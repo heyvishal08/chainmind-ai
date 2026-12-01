@@ -98,15 +98,20 @@ def get_executive_overview(db: Session = Depends(get_db)):
     wh_util = []
     for wh in warehouses:
         wh_invs = [inv for inv in inventories if inv.warehouse_id == wh.id]
-        used_m3 = sum(inv.current_stock * inv.product.volume_m3 for inv in wh_invs)
-        pct = round((used_m3 / max(1.0, wh.capacity_m3)) * 100.0, 1)
+        tracked_m3 = sum(inv.current_stock * inv.product.volume_m3 for inv in wh_invs)
+        other_m3 = wh.other_stock_m3 or 0.0
+        used_m3 = other_m3 + tracked_m3
+        capacity = max(1.0, wh.capacity_m3)
         wh_util.append({
             "warehouse_id": wh.id,
             "name": wh.name,
             "city": wh.city,
             "capacity_m3": wh.capacity_m3,
             "used_m3": round(used_m3, 1),
-            "utilization_pct": pct,
+            "tracked_m3": round(tracked_m3, 1),
+            "other_m3": round(other_m3, 1),
+            "utilization_pct": round(used_m3 / capacity * 100.0, 1),
+            "tracked_pct": round(tracked_m3 / capacity * 100.0, 2),
             "status": wh.status
         })
 
@@ -120,7 +125,8 @@ def get_executive_overview(db: Session = Depends(get_db)):
     from sqlalchemy import func
     from datetime import date, timedelta
     
-    end_hist_date = date.today()
+    latest_sale_date = db.query(func.max(DailySale.date)).scalar()
+    end_hist_date = latest_sale_date or date.today()
     start_hist_date = end_hist_date - timedelta(days=21)
 
     hist_sales_rows = (

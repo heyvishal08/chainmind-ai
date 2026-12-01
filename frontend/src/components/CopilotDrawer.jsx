@@ -1,30 +1,29 @@
-import React, { useState } from 'react';
-import { 
-  Bot, 
-  Send, 
-  X, 
-  Sparkles, 
-  ArrowRight, 
-  ExternalLink, 
-  Cpu, 
-  BookOpen, 
-  CheckCircle2, 
+import React, { useState, useRef, useEffect } from 'react';
+import {
+  Bot,
+  Send,
+  X,
+  Sparkles,
+  ArrowRight,
+  ExternalLink,
+  Cpu,
+  BookOpen,
+  CheckCircle2,
   HelpCircle,
   RefreshCw
 } from 'lucide-react';
 import { sendCopilotChat } from '../services/api';
+import Markdown from './Markdown';
 
 export default function CopilotDrawer({ isOpen, onClose, onInspectEvidence, onNavigateToActionCenter }) {
   const [messages, setMessages] = useState([
     {
       id: 'msg-init',
       sender: 'agent',
-      thought_process: 'Initialized supply chain monitoring state across 4 hubs and 30 SKUs.',
-      tool_called: 'telemetry_bootstrap',
-      response_markdown: 
-        `**Good day! I am ChainMind Copilot.**\n\n` +
-        `I am actively monitoring inventory positions, delay risks, supplier reliability, and contract policies.\n\n` +
-        `How can I assist your operations today?`,
+      thought_process: null,
+      tool_called: 'welcome',
+      response_markdown:
+        `Ask me about stock levels, delayed shipments, supplier performance or contract terms.`,
       citations: [],
       evidence: null,
       action_proposal: null
@@ -32,6 +31,12 @@ export default function CopilotDrawer({ isOpen, onClose, onInspectEvidence, onNa
   ]);
   const [prompt, setPrompt] = useState('');
   const [loading, setLoading] = useState(false);
+  const scrollRef = useRef(null);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+  }, [messages, loading]);
 
   const presetQueries = [
     "Which products are likely to stock out in Delhi next week?",
@@ -90,11 +95,11 @@ export default function CopilotDrawer({ isOpen, onClose, onInspectEvidence, onNa
         <div className="drawer-header">
           <div className="drawer-title-group">
             <div className="bot-avatar">
-              <Bot size={20} color="#A855F7" />
+              <Bot size={18} color="#1D4ED8" />
             </div>
             <div>
-              <h3>ChainMind AI Copilot</h3>
-              <p className="drawer-subtitle">Autonomous reasoning & solver orchestration</p>
+              <h3>Copilot</h3>
+              <p className="drawer-subtitle">Answers from your live supply chain data</p>
             </div>
           </div>
           <button className="btn-close" onClick={onClose} id="close-copilot-drawer-btn">
@@ -102,7 +107,7 @@ export default function CopilotDrawer({ isOpen, onClose, onInspectEvidence, onNa
           </button>
         </div>
 
-        <div className="drawer-messages-area">
+        <div className="drawer-messages-area" ref={scrollRef}>
           {messages.map((m) => {
             if (m.sender === 'user') {
               return (
@@ -114,41 +119,36 @@ export default function CopilotDrawer({ isOpen, onClose, onInspectEvidence, onNa
 
             return (
               <div key={m.id} className="chat-bubble agent-bubble">
-                {m.thought_process && (
-                  <div className="agent-thought-pill">
-                    <Sparkles size={12} color="#A855F7" />
-                    <span>{m.thought_process}</span>
-                  </div>
+                {m.thought_process && m.tool_called && m.tool_called !== 'welcome' && (
+                  <details className="agent-trace">
+                    <summary>
+                      <span>How I got this</span>
+                      <code className="md-code">{m.tool_called}</code>
+                    </summary>
+                    <p>{m.thought_process}</p>
+                  </details>
                 )}
 
-                <div className="agent-markdown-content">
-                  {m.response_markdown.split('\n\n').map((para, i) => (
-                    <p key={i} dangerouslySetInnerHTML={{ 
-                      __html: para
-                        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-                        .replace(/`(.*?)`/g, '<code class="mono">$1</code>')
-                    }} />
-                  ))}
-                </div>
+                <Markdown source={m.response_markdown} />
 
                 {m.action_proposal && (
                   <div className="action-proposal-card">
                     <div className="proposal-header">
                       <CheckCircle2 size={16} color="#10B981" />
-                      <span className="proposal-title">Autonomous Action Proposal</span>
+                      <span className="proposal-title">Suggested action</span>
                     </div>
                     <p className="proposal-desc">{m.action_proposal.title}</p>
                     <div className="proposal-metrics">
                       <div>
-                        <span className="metric-label">Estimated Cost:</span>
-                        <span className="metric-val">INR {m.action_proposal.cost?.toLocaleString()}</span>
+                        <span className="metric-label">Cost</span>
+                        <span className="metric-val">₹{m.action_proposal.cost?.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</span>
                       </div>
                       <div>
-                        <span className="metric-label">Protected Revenue:</span>
-                        <span className="metric-val text-emerald">INR {m.action_proposal.expected_savings?.toLocaleString()}</span>
+                        <span className="metric-label">Revenue protected</span>
+                        <span className="metric-val text-emerald">₹{m.action_proposal.expected_savings?.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</span>
                       </div>
                     </div>
-                    <button 
+                    <button
                       className="btn btn-success btn-sm mt-2"
                       onClick={() => {
                         onClose();
@@ -163,7 +163,7 @@ export default function CopilotDrawer({ isOpen, onClose, onInspectEvidence, onNa
 
                 {m.citations && m.citations.length > 0 && (
                   <div className="citation-container">
-                    <span className="citation-header"><BookOpen size={13} /> Verified Grounding:</span>
+                    <span className="citation-header"><BookOpen size={13} /> Sources</span>
                     <div className="citation-tags">
                       {m.citations.map((c, idx) => (
                         <span key={idx} className="badge badge-info">{c}</span>
@@ -174,12 +174,12 @@ export default function CopilotDrawer({ isOpen, onClose, onInspectEvidence, onNa
 
                 {m.evidence && (
                   <div className="agent-footer-actions">
-                    <button 
+                    <button
                       className="btn-inspect-evidence"
                       onClick={() => onInspectEvidence(m.evidence, m.thought_process, m.tool_called)}
                     >
                       <Cpu size={13} />
-                      <span>Inspect Telemetry & Evidence</span>
+                      <span>Show data used</span>
                     </button>
                   </div>
                 )}
@@ -189,19 +189,20 @@ export default function CopilotDrawer({ isOpen, onClose, onInspectEvidence, onNa
 
           {loading && (
             <div className="agent-loading-indicator">
-              <RefreshCw size={16} className="spin" color="#38BDF8" />
-              <span>Supervisor coordinating tools & mathematical solvers...</span>
+              <RefreshCw size={16} className="spin" color="#1D4ED8" />
+              <span>Checking inventory, shipments and policies…</span>
             </div>
           )}
         </div>
 
+        {messages.length === 1 && (
         <div className="drawer-presets">
-          <span className="preset-label">Suggested Inquiries:</span>
+          <span className="preset-label">Try asking</span>
           <div className="preset-chips">
             {presetQueries.map((q, idx) => (
-              <button 
-                key={idx} 
-                className="chip-btn" 
+              <button
+                key={idx}
+                className="chip-btn"
                 onClick={() => handleSend(q)}
                 disabled={loading}
               >
@@ -210,19 +211,20 @@ export default function CopilotDrawer({ isOpen, onClose, onInspectEvidence, onNa
             ))}
           </div>
         </div>
+        )}
 
         <div className="drawer-input-container">
           <input
             id="copilot-input-field"
             type="text"
             className="copilot-input"
-            placeholder="Ask questions about inventory, suppliers, delay options..."
+            placeholder="Ask a question…"
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSend()}
             disabled={loading}
           />
-          <button 
+          <button
             id="send-copilot-msg-btn"
             className="btn btn-primary btn-send"
             onClick={() => handleSend()}
