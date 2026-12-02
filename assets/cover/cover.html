@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>ChainMind — cover</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1600px; height: 900px; overflow: hidden; }
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    font-feature-settings: 'cv11', 'ss01';
+    -webkit-font-smoothing: antialiased;
+    background: #0A0A0D;
+    color: #FAFAFA;
+    position: relative;
+  }
+
+  /* background: soft glow + fine dot grid */
+  .bg-glow {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(900px 600px at 78% 40%, rgba(37, 99, 235, 0.28), transparent 65%),
+      radial-gradient(600px 420px at 8% 100%, rgba(96, 165, 250, 0.10), transparent 70%);
+  }
+  .bg-grid {
+    position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(255,255,255,0.07) 1px, transparent 1px);
+    background-size: 24px 24px;
+    mask-image: linear-gradient(100deg, #000 10%, transparent 60%);
+  }
+
+  /* left column */
+  .copy {
+    position: absolute; left: 96px; top: 0; bottom: 0; width: 600px;
+    display: flex; flex-direction: column; justify-content: center;
+    z-index: 3;
+  }
+  .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 44px; }
+  .brand span { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
+  h1 {
+    font-size: 54px; line-height: 1.08; font-weight: 600; letter-spacing: -0.035em;
+  }
+  h1 em { font-style: normal; color: #60A5FA; }
+  .sub {
+    margin-top: 24px; font-size: 20px; line-height: 1.55; color: #A1A1AA; max-width: 500px;
+  }
+  .features { margin-top: 36px; display: flex; flex-direction: column; gap: 12px; }
+  .feature { display: flex; align-items: center; gap: 12px; font-size: 17px; color: #D4D4D8; }
+  .feature i {
+    width: 22px; height: 22px; border-radius: 6px; flex-shrink: 0;
+    background: rgba(37, 99, 235, 0.18); border: 1px solid rgba(96, 165, 250, 0.35);
+    display: grid; place-items: center;
+  }
+  .feature i::after { content: ''; width: 6px; height: 6px; border-radius: 2px; background: #60A5FA; }
+  .stack { margin-top: 40px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .stack span {
+    font-size: 14px; color: #A1A1AA; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.03);
+  }
+
+  /* app window, tilted */
+  .stage {
+    position: absolute; left: 720px; top: 92px;
+    perspective: 2400px; z-index: 1;
+  }
+  .window {
+    width: 1180px;
+    border-radius: 14px; overflow: hidden;
+    background: #fff;
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,0.10),
+      0 50px 120px -20px rgba(0,0,0,0.75),
+      0 30px 60px -30px rgba(37,99,235,0.45);
+    transform: rotateY(-14deg) rotateX(6deg) rotateZ(1deg);
+    transform-origin: left center;
+  }
+  .chrome {
+    height: 38px; background: #F4F4F5; border-bottom: 1px solid #E4E4E7;
+    display: flex; align-items: center; gap: 8px; padding: 0 16px;
+  }
+  .chrome b { width: 11px; height: 11px; border-radius: 50%; background: #D4D4D8; display: block; }
+  .chrome .url {
+    margin-left: 18px; height: 22px; width: 340px; border-radius: 6px; background: #fff;
+    border: 1px solid #E4E4E7; font-size: 11.5px; color: #71717A; display: flex; align-items: center; padding: 0 10px;
+  }
+  .window img { display: block; width: 100%; }
+
+  /* floating copilot card */
+  .copilot {
+    position: absolute; left: 650px; top: 470px; width: 440px; z-index: 4;
+    background: #FFFFFF; color: #18181B;
+    border-radius: 16px; padding: 18px 20px 20px;
+    box-shadow: 0 0 0 1px rgba(0,0,0,0.06), 0 40px 80px -20px rgba(0,0,0,0.7), 0 12px 30px -12px rgba(0,0,0,0.4);
+  }
+  .copilot .head {
+    display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #18181B;
+    padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid #F4F4F5;
+  }
+  .copilot .head .dot { width: 8px; height: 8px; border-radius: 50%; background: #22C55E; box-shadow: 0 0 0 3px #DCFCE7; }
+  .copilot .head .meta { margin-left: auto; font-weight: 400; color: #A1A1AA; font-size: 12px; }
+  .q {
+    margin-left: auto; width: fit-content; max-width: 84%;
+    background: #F4F4F5; border-radius: 12px; padding: 8px 12px;
+    font-size: 13.5px; line-height: 1.45;
+  }
+  .trace { margin-top: 12px; font-size: 12px; color: #71717A; display: flex; align-items: center; gap: 6px; }
+  .trace code {
+    font-family: ui-monospace, Consolas, monospace; font-size: 11px; background: #F4F4F5; padding: 1px 6px; border-radius: 4px; color: #3F3F46;
+  }
+  .a { margin-top: 8px; font-size: 13.5px; line-height: 1.55; }
+  .a strong { font-weight: 600; }
+  .action {
+    margin-top: 12px; border: 1px solid #E4E4E7; border-radius: 10px; padding: 11px 12px;
+  }
+  .action .lbl { font-size: 11.5px; color: #71717A; }
+  .action .t { font-size: 13.5px; font-weight: 600; margin-top: 2px; }
+  .action .row { display: flex; align-items: center; gap: 16px; margin-top: 8px; font-size: 12.5px; color: #52525B; }
+  .action .row b { color: #18181B; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .action .btn {
+    margin-left: auto; background: #2563EB; color: #fff; font-size: 12px; font-weight: 500;
+    padding: 5px 10px; border-radius: 6px;
+  }
+  .sources { margin-top: 10px; display: flex; gap: 6px; align-items: center; font-size: 11.5px; color: #71717A; }
+  .sources span { background: #F4F4F5; color: #3F3F46; padding: 2px 8px; border-radius: 999px; }
+
+  /* small stat chip */
+  .chip {
+    position: absolute; right: 70px; top: 52px; z-index: 4;
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(24,24,27,0.85); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.12); border-radius: 12px;
+    padding: 12px 16px;
+    box-shadow: 0 20px 40px -12px rgba(0,0,0,0.6);
+  }
+  .chip .k { font-size: 12px; color: #A1A1AA; }
+  .chip .v { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+  .chip .bar { width: 120px; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.1); position: relative; }
+  .chip .bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 84.2%; background: #F59E0B; border-radius: 999px; }
+  .chip .bar u { position: absolute; left: 85%; top: -3px; bottom: -3px; width: 2px; background: #FAFAFA; opacity: 0.7; }
+</style>
+</head>
+<body>
+  <div class="bg-glow"></div>
+  <div class="bg-grid"></div>
+
+  <section class="copy">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect width="24" height="24" rx="6" fill="#FAFAFA" />
+        <path d="M9.5 8.5H8a3.5 3.5 0 0 0 0 7h1.5" stroke="#18181B" stroke-width="2" stroke-linecap="round" />
+        <path d="M14.5 8.5H16a3.5 3.5 0 0 1 0 7h-1.5" stroke="#2563EB" stroke-width="2" stroke-linecap="round" />
+        <path d="M9.5 12h5" stroke="#18181B" stroke-width="2" stroke-linecap="round" />
+      </svg>
+      <span>ChainMind</span>
+    </div>
+
+    <h1>Supply chain planning<br>with a copilot that<br><em>shows its work</em>.</h1>
+    <p class="sub">An operations platform for a four-hub electronics network across India.</p>
+
+    <div class="features">
+      <div class="feature"><i></i>Demand forecasting with P10–P90 ranges</div>
+      <div class="feature"><i></i>What-if scenarios solved with OR-Tools</div>
+      <div class="feature"><i></i>AI answers grounded in live data and contracts</div>
+    </div>
+
+    <div class="stack">
+      <span>React</span><span>FastAPI</span><span>scikit-learn</span><span>OR-Tools</span><span>LLM + RAG</span>
+    </div>
+  </section>
+
+  <div class="stage">
+    <div class="window">
+      <div class="chrome"><b></b><b></b><b></b><div class="url">ChainMind · Overview</div></div>
+      <img src="app-overview.png" alt="" />
+    </div>
+  </div>
+
+  <div class="chip">
+    <div>
+      <div class="k">Delhi NCR hub storage</div>
+      <div class="v">84.2%</div>
+    </div>
+    <div class="bar"><i></i><u></u></div>
+  </div>
+
+  <div class="copilot">
+    <div class="head"><span class="dot"></span>Copilot<span class="meta">Answered from live data</span></div>
+    <div class="q">Which products might stock out in Delhi next week?</div>
+    <div class="trace">Used <code>query_stockout_risks</code> + <code>solve_delay_optimization</code></div>
+    <p class="a"><strong>Aura Pro Wireless ANC Earbuds</strong> have 2.8 days of cover in Delhi NCR, and the next shipment is delayed 48 hours.</p>
+    <div class="action">
+      <div class="lbl">Suggested action</div>
+      <div class="t">Transfer 250 units, Mumbai → Delhi</div>
+      <div class="row">Cost <b>₹6,145</b> Protects <b>₹5,99,600</b><span class="btn">Review &amp; approve</span></div>
+    </div>
+    <div class="sources">Sources <span>SOP-OPS-2025-08 §1.1</span><span>SOP-LOG-2025-04 §2</span></div>
+  </div>
+</body>
+</html>

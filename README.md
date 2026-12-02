@@ -1,5 +1,7 @@
 # ChainMind AI — Intelligent Supply Chain Copilot
 
+![ChainMind — supply chain planning with a copilot that shows its work](assets/cover/chainmind-cover.png)
+
 [![FastAPI](https://img.shields.io/badge/Backend-FastAPI_0.110+-009688?style=flat&logo=fastapi)](https://fastapi.tiangolo.com)
 [![React](https://img.shields.io/badge/Frontend-React_18_+_Vite-61DAFB?style=flat&logo=react)](https://react.dev)
 [![Google OR-Tools](https://img.shields.io/badge/Optimization-Google_OR--Tools_MILP-4285F4?style=flat&logo=google)](https://developers.google.com/optimization)
